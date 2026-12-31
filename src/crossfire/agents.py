@@ -27,7 +27,7 @@ class Agent:
     name: str
     side: str = "neutral"
     persona: Optional[str] = None
-    temperature: float = 0.7
+    temperature: Optional[float] = None  # None = use the model's own default
 
     def system_prompt(self, topic: str) -> str:
         stance = self.persona or _SIDE_STANCE.get(

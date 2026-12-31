@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from crossfire.providers import get_provider
@@ -49,8 +51,10 @@ def test_get_provider_unknown_name():
         get_provider("not-a-provider")
 
 
-def test_get_provider_missing_sdk_raises_importerror():
-    # SDKs are not installed in the test env, so constructing a real provider
-    # should raise a helpful ImportError (not a generic failure).
-    with pytest.raises(ImportError):
-        get_provider("openai")
+@pytest.mark.parametrize("name, module", [
+    ("openai", "openai"), ("anthropic", "anthropic"), ("gemini", "google"),
+])
+def test_get_provider_missing_sdk_raises_importerror(monkeypatch, name, module):
+    monkeypatch.setitem(sys.modules, module, None)  # simulate "not installed"
+    with pytest.raises(ImportError, match="crossfireai"):
+        get_provider(name)

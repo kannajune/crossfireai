@@ -42,6 +42,8 @@ class Verdict:
     winner: Optional[str]
     rationale: str
     scores: Dict[str, float] = field(default_factory=dict)
+    #: True when swapping the speaker order changed the judge's decision.
+    order_sensitive: bool = False
 
     def __str__(self) -> str:  # pragma: no cover - cosmetic
         head = f"Winner: {self.winner}" if self.winner else "Winner: (tie / inconclusive)"

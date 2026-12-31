@@ -6,7 +6,7 @@ requires any provider to be installed.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from .base import LLM, Provider, normalize
 
@@ -42,21 +42,23 @@ def __getattr__(name: str):  # lazy re-export so SDKs stay optional
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-def get_provider(name: str, model: str = None, **kwargs) -> Provider:
+def get_provider(name: str, model: Optional[str] = None, **kwargs) -> Provider:
     """Build a provider by short name: ``openai``, ``anthropic`` or ``gemini``."""
     name = name.lower().strip()
+    if model:
+        kwargs["model"] = model
     if name in {"openai", "oai"}:
         from .openai import OpenAIProvider
 
-        return OpenAIProvider(model=model or "gpt-4o-mini", **kwargs)
+        return OpenAIProvider(**kwargs)
     if name in {"anthropic", "claude"}:
         from .anthropic import AnthropicProvider
 
-        return AnthropicProvider(model=model or "claude-sonnet-4-5", **kwargs)
+        return AnthropicProvider(**kwargs)
     if name in {"gemini", "google"}:
         from .gemini import GeminiProvider
 
-        return GeminiProvider(model=model or "gemini-2.0-flash", **kwargs)
+        return GeminiProvider(**kwargs)
     raise ValueError(
         f"Unknown provider {name!r}. Choose from: openai, anthropic, gemini."
     )

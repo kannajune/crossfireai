@@ -32,7 +32,14 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--against", dest="against_name", default="Con", help="Name of the AGAINST debater.",
     )
-    p.add_argument("--temperature", type=float, default=0.7, help="Sampling temperature.")
+    p.add_argument(
+        "--temperature", type=float, default=None,
+        help="Sampling temperature (default: the model's own; some models reject it).",
+    )
+    p.add_argument(
+        "--single-pass-judge", action="store_true",
+        help="Judge once instead of in both speaker orders (cheaper, less fair).",
+    )
     p.add_argument("--no-stream", action="store_true", help="Print only at the end.")
     p.add_argument("--version", action="version", version=f"crossfire {__version__}")
     return p
@@ -57,7 +64,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         Agent(args.for_name, side="for", temperature=args.temperature),
         Agent(args.against_name, side="against", temperature=args.temperature),
     ]
-    debate = Debate(args.topic, agents, rounds=args.rounds, judge=Judge() if args.judge else False)
+    judge = Judge(both_orders=not args.single_pass_judge) if args.judge else False
+    debate = Debate(args.topic, agents, rounds=args.rounds, judge=judge)
 
     def _echo(turn: Turn) -> None:
         print(str(turn) + "\n")

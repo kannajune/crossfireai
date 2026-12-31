@@ -8,13 +8,15 @@ from typing import List, Optional
 from ..types import Message
 from .base import Provider
 
+DEFAULT_MODEL = "gemini-3.6-flash"
+
 _ROLE_MAP = {"assistant": "model", "user": "user"}
 
 
 class GeminiProvider(Provider):
     def __init__(
         self,
-        model: str = "gemini-2.0-flash",
+        model: str = DEFAULT_MODEL,
         *,
         api_key: Optional[str] = None,
     ) -> None:
@@ -32,7 +34,7 @@ class GeminiProvider(Provider):
             api_key=api_key or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         )
 
-    def complete(self, messages: List[Message], *, temperature: float = 0.7) -> str:
+    def complete(self, messages: List[Message], *, temperature: Optional[float] = None) -> str:
         from google.genai import types as gtypes
 
         system = "\n\n".join(m.content for m in messages if m.role == "system")

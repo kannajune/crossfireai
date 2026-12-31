@@ -13,10 +13,13 @@ from ..types import Message
 from .base import Provider
 
 
+DEFAULT_MODEL = "gpt-6-luna"
+
+
 class OpenAIProvider(Provider):
     def __init__(
         self,
-        model: str = "gpt-4o-mini",
+        model: str = DEFAULT_MODEL,
         *,
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
@@ -37,10 +40,11 @@ class OpenAIProvider(Provider):
             **client_kwargs,
         )
 
-    def complete(self, messages: List[Message], *, temperature: float = 0.7) -> str:
+    def complete(self, messages: List[Message], *, temperature: Optional[float] = None) -> str:
+        extra = {} if temperature is None else {"temperature": temperature}
         resp = self._client.chat.completions.create(
             model=self.model,
             messages=[m.as_dict() for m in messages],
-            temperature=temperature,
+            **extra,
         )
         return (resp.choices[0].message.content or "").strip()
